@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MT3 Card Tools Web</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #d8dee6;
+    --text: #1b2430;
+    --muted: #5c6b7a;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --ok: #16a34a;
+    --input-bg: #ffffff;
+    --tab-bg: #e5e9f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b;
+      --card: #18202b;
+      --border: #2a3646;
+      --text: #e6edf5;
+      --muted: #9aa7b8;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --input-bg: #111720;
+      --tab-bg: #222c3a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .badge.warn { color: var(--warn); border-color: var(--warn); }
+  .badge.err { color: var(--danger); border-color: var(--danger); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .tab {
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--tab-bg);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 15px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .field-row:last-child { border-bottom: none; }
+  .field-row label { font-size: 13px; color: var(--text); flex: 1; }
+  input, select, textarea, button {
+    font: inherit;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    padding: 5px 9px;
+  }
+  input[type="checkbox"] { width: 16px; height: 16px; padding: 0; }
+  input[type="text"], input[type="number"], select { min-width: 150px; max-width: 280px; }
+  textarea { width: 100%; height: 64px; font-family: ui-monospace, monospace; font-size: 12px; }
+  button {
+    cursor: pointer;
+    background: var(--tab-bg);
+    font-weight: 500;
+    transition: background .15s;
+  }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: var(--accent-hover); }
+  button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .subtab {
+    padding: 5px 11px;
+    border-radius: 6px;
+    background: var(--tab-bg);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .subtab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .subpanel { display: none; }
+  .subpanel.active { display: block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 5px 7px; text-align: center; }
+  th { background: var(--tab-bg); font-weight: 600; }
+  td.left, th.left { text-align: left; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .alert {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--warn);
+    background: rgba(217, 119, 6, 0.12);
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+  canvas { border: 1px solid var(--border); image-rendering: pixelated; background: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>MT3 Card Tools Web</h1>
+    <div class="muted">Wangan Midnight Maximum Tune 3 / 3DX / 3DX+ Card Editor &amp; Reader (Localhost)</div>
+  </div>
+  <div class="row">
+    <span id="keyBadge" class="badge warn">Checking keys...</span>
+    <span id="machineBadge" class="badge">Machine ID: -</span>
+  </div>
+</header>
+
+<div id="keyAlert" class="alert" hidden>
+  Encryption keys are missing or incomplete! Please open the <b>Keys &amp; Settings</b> tab to enter your keys or extract them from the game executable (<code>main</code>).
+</div>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="editor">Card Editor</button>
+  <button class="tab" data-tab="generator">Card Generator</button>
+  <button class="tab" data-tab="idchanger">Card ID Changer</button>
+  <button class="tab" data-tab="converter">File Converter</button>
+  <button class="tab" data-tab="reader">Card Reader &amp; Print</button>
+  <button class="tab" data-tab="settings">Keys &amp; Settings</button>
+</nav>
+
+<!-- ==================== TAB 1: EDITOR ==================== -->
+<section id="tab-editor" class="panel active">
+  <div class="card">
+    <h3>Open Card</h3>
+    <div class="row">
+      <label>Select a <code>.bin</code> file or all 3 <code>.track_0–2</code> files together:
+        <input type="file" id="f" multiple>
+      </label>
+      <label>Recent cards:
+        <select id="rc"></select>
+      </label>
+    </div>
+  </div>
+
+  <div id="ed" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <strong id="edTitle" style="font-size:16px">Card</strong>
+          <div id="info" class="muted"></div>
+        </div>
+        <div class="row">
+          <label>Version / Region Swap: <select id="sv"></select></label>
+          <button class="primary" onclick="run(()=>save(false))">Save .bin</button>
+          <button onclick="run(()=>save(true))">Save 3 tracks (.zip)</button>
+          <button onclick="openIdChangerFromEditor()">Change Card ID</button>
+        </div>
+      </div>
+
+      <div class="subtabs">
+        <button class="subtab active" data-sub="data1">Data 1</button>
+        <button class="subtab" data-sub="data2">Data 2</button>
+        <button class="subtab" data-sub="tenfight">TenFight (10-Fight)</button>
+        <button class="subtab" data-sub="ta">Time Attack (TA)</button>
+      </div>
+
+      <div id="sub-data1" class="subpanel active"></div>
+      <div id="sub-data2" class="subpanel"></div>
+      <div id="sub-tenfight" class="subpanel"></div>
+      <div id="sub-ta" class="subpanel"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 2: CARD GENERATOR ==================== -->
+<section id="tab-generator" class="panel">
+  <div class="card">
+    <h3>Card Generator</h3>
+    <div class="grid2">
+      <div>
+        <div class="field-row"><label>Card Version</label><select id="genVer" onchange="onGenVerChange()"></select></div>
+        <div class="field-row"><label>Car</label><select id="genCar"></select></div>
+        <div class="field-row"><label>Name (auto Full-Width)</label><input type="text" id="genName" maxlength="10" placeholder="ＰＬＡＹＥＲ" onblur="normalizeInput(this)"></div>
+        <div class="field-row"><label>ID 1 (Machine Serial)</label><input type="number" id="genId1" min="0"></div>
+        <div class="field-row"><label>ID 2 (Card Count)</label><input type="number" id="genId2" min="0"></div>
+      </div>
+      <div>
+        <div class="field-row"><label>ID Devel</label><input type="checkbox" id="genIdDevel" checked></div>
+        <div class="field-row"><label id="lblGenSpecial">Present / Special</label><input type="checkbox" id="genSpecial"></div>
+        <div class="field-row" id="rowGenVerUp" hidden><label>Ver Up Card (3DX)</label><input type="checkbox" id="genVerUp" onchange="onGenVerUpChange()"></div>
+        <div class="field-row"><label>Download Format</label>
+          <select id="genSplit">
+            <option value="0">3 Tracks (.zip)</option>
+            <option value="1">Single (.bin)</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" onclick="run(()=>generateCard(true))">Generate &amp; Open in Editor</button>
+          <button onclick="run(()=>generateCard(false))">Generate &amp; Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: CARD ID CHANGER ==================== -->
+<section id="tab-idchanger" class="panel">
+  <div class="card">
+    <h3>Card ID Changer</h3>
+    <div class="alert">
+      <b>IMPORTANT:</b> Changing your card ID will make your card appear as a "foreign" card to old machines (unlinking previous ghosts) and will reset <b>Time Attack records</b>, <b>VS Play Count/Stars</b>, and <b>Maxi Coin</b>.
+    </div>
+    <div class="row">
+      <label>Select a card file (or use the currently open card in Editor):
+        <input type="file" id="idChgFile" multiple>
+      </label>
+      <button onclick="loadOpenCardToIdChanger()">Use Open Card</button>
+    </div>
+    <div id="idChgBody" hidden style="margin-top:10px">
+      <div class="grid2">
+        <div>
+          <div class="field-row"><label>Name</label><input type="text" id="idChgName" readonly></div>
+          <div class="field-row"><label>Version</label><input type="text" id="idChgVer" readonly></div>
+          <div class="field-row"><label>Previous ID1</label><input type="number" id="idChgOld1" readonly></div>
+          <div class="field-row"><label>Previous ID2</label><input type="number" id="idChgOld2" readonly></div>
+        </div>
+        <div>
+          <div class="field-row"><label>New ID1</label><input type="number" id="idChgNew1" min="0"></div>
+          <div class="field-row"><label>New ID2</label><input type="number" id="idChgNew2" min="0"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="primary" onclick="run(()=>applyIdChange(false))">Change ID &amp; Download .bin</button>
+            <button onclick="run(()=>applyIdChange(true))">Change ID &amp; Download 3 Tracks</button>
+            <button onclick="run(()=>applyIdChange(null))">Change ID &amp; Open in Editor</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: FILE CONVERTER ==================== -->
+<section id="tab-converter" class="panel">
+  <div class="card">
+    <h3>Card File Converter (.bin &harr; 3 Tracks)</h3>
+    <p class="muted">Validates source card MAC &amp; Checksum, then converts between single <code>.bin</code> (207 bytes) and 3-track split format (<code>.track_0</code>, <code>.track_1</code>, <code>.track_2</code> in a <code>.zip</code>).</p>
+    <div class="row">
+      <label>Select source file (<code>.bin</code> or 3 <code>.track_0–2</code> files):
+        <input type="file" id="convFile" multiple>
+      </label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="convIgnoreInvalid"> Ignore MAC/Checksum validation errors</label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" onclick="run(()=>convertFile(false))">Convert to Single (.bin)</button>
+      <button class="primary" onclick="run(()=>convertFile(true))">Convert to 3 Tracks (.zip)</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 5: CARD READER & PRINT ==================== -->
+<section id="tab-reader" class="panel">
+  <div class="card">
+    <h3>Card Reader (Web Serial - Chrome / Edge)</h3>
+    <div class="row">
+      <label>Baud Rate:
+        <select id="baud" onchange="saveReaderSettings()">
+          <option value="9600">9600</option>
+          <option value="19200">19200</option>
+          <option value="38400" selected>38400</option>
+        </select>
+      </label>
+      <label>Parity:
+        <select id="par" onchange="saveReaderSettings()">
+          <option value="even">even</option>
+          <option value="none">none</option>
+          <option value="odd">odd</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="chkVerifyWrite" checked onchange="saveReaderSettings()"> Verify after writing</label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnConnectReader" class="primary" onclick="run(toggleConnect)">Connect</button>
+      <button onclick="run(readCard)">Read Card</button>
+      <button onclick="run(writeCard)">Write Open Card</button>
+      <button onclick="run(writeFileToReader)">Write from File...</button>
+      <button onclick="run(eject)">Eject</button>
+      <button class="danger" onclick="run(cancel)">Cancel / Reset</button>
+      <input type="file" id="readerWriteFile" multiple hidden>
+    </div>
+    <div style="margin-top:8px">
+      <strong>Status:</strong> <span id="st">Disconnected</span><br>
+      <span id="stDetail" class="muted">Idle</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Card Image Printer (128x128 1bpp Thermal Print)</h3>
+    <div class="grid2">
+      <div>
+        <div class="row">
+          <input type="file" id="imgFile" accept="image/*" onchange="loadPrintImage(event)">
+        </div>
+        <div class="field-row"><label>Threshold / Contrast (<span id="lblThresh">216</span>)</label>
+          <input type="range" id="imgThresh" min="10" max="245" value="216" oninput="$('lblThresh').textContent=this.value;renderPrintPreview()">
+        </div>
+        <div class="field-row"><label>Invert Colors</label><input type="checkbox" id="imgInvert" onchange="renderPrintPreview()"></div>
+        <div class="field-row"><label>Rotation</label>
+          <select id="imgRot" onchange="renderPrintPreview()">
+            <option value="0">0°</option>
+            <option value="90">90°</option>
+            <option value="180">180°</option>
+            <option value="270">270°</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" onclick="run(printLoadedImage)">Print Image to Card</button>
+          <button onclick="run(testPrint)">Test Print (Blank)</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+        <div>
+          <div class="muted" style="margin-bottom:4px">1bpp Preview (128x128):</div>
+          <canvas id="printCanvas" width="128" height="128"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 6: KEYS & SETTINGS ==================== -->
+<section id="tab-settings" class="panel">
+  <div class="card">
+    <h3>Encryption Keys &amp; Key Extractor</h3>
+    <div class="row" style="margin-bottom:8px">
+      <label>Auto-extract from game ELF executable (<code>main</code>):
+        <input type="file" id="g">
+      </label>
+      <span id="extractStatus" class="muted"></span>
+    </div>
+    <div id="keys"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" onclick="run(saveKeys)">Save Keys</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Editor &amp; Generator Settings</h3>
+    <div class="grid2">
+      <div>
+        <div class="field-row"><label>Machine Serial (Default ID1)</label><input type="number" id="setSerial" min="0"></div>
+        <div class="field-row"><label>Card Gen Count (ID2 = Count + 1)</label><input type="number" id="setCount" min="0"></div>
+        <div class="field-row"><label>Default Save Format</label>
+          <select id="setDefType">
+            <option value="0">Track Split (.track_0-2)</option>
+            <option value="1">Single (.bin)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="field-row"><label>Show Course Names (TenFight &amp; TA)</label><input type="checkbox" id="setCourseNames" checked></div>
+        <div class="field-row"><label>Hide Unsupported Cars Warning</label><input type="checkbox" id="setHideCarWarn"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" onclick="run(saveAllSettings)">Save Settings</button>
+          <button class="danger" onclick="run(resetAllSettings)">Reset Options</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>About MT3 Card Tools Web</h3>
+    <p class="muted" style="margin:0">
+      Full localhost web port of <b>MT3CardTools</b> (derole &amp; PockyWitch) — featuring v3.37 / v3.63 / v3.86 Card Editor, Card Generator, Card ID Changer, File Converter, Encryption Key Extractor, and Web Serial Card Reader &amp; Thermal Printer.
+    </p>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const names = ['Data1Key', 'Data2KeyTable', 'MacKeyTable', 'PadKeyTable'];
+let card = null, tables = {}, appSettings = {}, idChgRaw = null, convRaw = null, loadedImg = null;
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('.tab, .panel').forEach(el => el.classList.remove('active'));
+  btn.classList.add('active');
+  $('tab-' + btn.dataset.tab).classList.add('active');
+});
+document.querySelectorAll('.subtab').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('.subtab, .subpanel').forEach(el => el.classList.remove('active'));
+  btn.classList.add('active');
+  $('sub-' + btn.dataset.sub).classList.add('active');
+});
+
+async function api(u, b) {
+  const r = await fetch('/api/' + u, b && {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(b)
+  });
+  if (!r.ok) throw Error(await r.text() || ('HTTP ' + r.status));
+  if (u === 'export') return r.blob();
+  const ct = r.headers.get('content-type') || '';
+  return ct.includes('json') ? r.json() : null;
+}
+const run = f => f().catch(e => alert(e.message));
+const b64 = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(blob); });
+
+async function readCardFilesAsB64(fileList) {
+  const fs = [...fileList].sort((a, b) => a.name.localeCompare(b.name));
+  if (!fs.length) throw Error('Please select a card file first.');
+  return { name: fs[0].name, raw: await b64(new Blob(fs)) };
+}
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+async function normalizeInput(el) {
+  const res = await api('normalize-name', { name: el.value });
+  el.value = res.name;
+  return res.name;
+}
+
+function fmtTime(ms) {
+  const m = Math.floor(ms / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  const rem = ms % 1000;
+  return `${String(m).padStart(2, '0')}'${String(s).padStart(2, '0')}"${String(rem).padStart(3, '0')}`;
+}
+
+// ==================== EDITOR ====================
+function getMaxStep() {
+  return card && card.version.startsWith('v337') ? 23 : 24;
+}
+
+function enforceTuning(changedKey) {
+  const d1 = card.data1;
+  if (!('TunePower' in d1) || !('TuneHandling' in d1)) return;
+  const maxStep = getMaxStep();
+  let p = Number(d1.TunePower), h = Number(d1.TuneHandling);
+  if (changedKey === 'TunePower') {
+    if (p > maxStep) p = maxStep;
+    const maxH = maxStep - (p - 10);
+    if (p > 10 && h > maxH) h = maxH;
+    else if ((p < 10 && h > 10) || (h < 10 && p > 10)) h = 10;
+  } else {
+    if (h > maxStep) h = maxStep;
+    const maxP = maxStep - (h - 10);
+    if (h > 10 && p > maxP) p = maxP;
+    else if ((p < 10 && h > 10) || (h < 10 && p > 10)) p = 10;
+  }
+  d1.TunePower = p;
+  d1.TuneHandling = h;
+  const ip = document.querySelector('[data-field="data1.TunePower"]');
+  const ih = document.querySelector('[data-field="data1.TuneHandling"]');
+  if (ip) ip.value = p;
+  if (ih) ih.value = h;
+}
+
+function buildField(obj, key, path, skipKeys = []) {
+  if (skipKeys.includes(key)) return null;
+  const v = obj[key];
+  if (v && typeof v === 'object') {
+    const d = document.createElement('details');
+    d.innerHTML = `<summary>${key}</summary>`;
+    for (const c in v) {
+      const child = buildField(v, c, `${path}.${c}`);
+      if (child) d.append(child);
+    }
+    return d;
+  }
+  const row = document.createElement('div');
+  row.className = 'field-row';
+  const lbl = document.createElement('label');
+  lbl.textContent = key;
+  row.append(lbl);
+
+  const t = typeof v;
+  const tb = t === 'number' && tables[key];
+  if (tb) {
+    const s = document.createElement('select');
+    s.dataset.field = path;
+    for (const id in tb) s.add(new Option(`${id} · ${tb[id]}`, id));
+    if (!(v in tb)) s.add(new Option(v, v));
+    s.value = v;
+    s.onchange = () => {
+      const nv = +s.value;
+      if (key === 'Car' && !appSettings.CardEditor_HideUnsupportedCarsWarning && nv < 15 && card.version.includes('_EXP')) {
+        if (!confirm('This car may not be supported on EXP versions without game modifications. Continue?')) {
+          s.value = obj[key];
+          return;
+        }
+      }
+      obj[key] = nv;
+    };
+    row.append(s);
+    return row;
+  }
+
+  const i = document.createElement('input');
+  i.dataset.field = path;
+  i.type = t === 'boolean' ? 'checkbox' : t === 'number' ? 'number' : 'text';
+  if (t === 'boolean') i.checked = v;
+  else i.value = v ?? '';
+  i.onchange = async () => {
+    if (t === 'boolean') obj[key] = i.checked;
+    else if (t === 'number') {
+      obj[key] = Number(i.value);
+      if (key === 'TunePower' || key === 'TuneHandling') enforceTuning(key);
+    } else {
+      if (key === 'Name') i.value = await normalizeInput(i);
+      obj[key] = i.value;
+    }
+  };
+  row.append(i);
+  return row;
+}
+
+function renderTenFight() {
+  const host = $('sub-tenfight');
+  const results = card.data2.TenResults || [];
+  if (!results.length) { host.innerHTML = '<p class="muted">No TenFight data available.</p>'; return; }
+  const showNames = appSettings.CardEditor_ShowCourseNames !== false;
+  const courses = tables.Course || {};
+  let html = '<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="muted">Click any cell to edit rank (- / B / A / S)</span><button class="danger" onclick="clearTenFight()">Clear All TenFight Results</button></div>';
+  html += '<div style="overflow-x:auto"><table><thead><tr><th class="left">Course</th>';
+  for (let l = 0; l < 10; l++) html += `<th>Lv ${l + 1}</th>`;
+  html += '</tr></thead><tbody>';
+  for (let c = 0; c < 10; c++) {
+    const cname = showNames && courses[c] ? courses[c] : `Course ${c}`;
+    html += `<tr><td class="left"><b>${cname}</b></td>`;
+    for (let l = 0; l < 10; l++) {
+      const idx = results.findIndex(o => o.Course === c && o.Level === l);
+      const val = idx >= 0 ? results[idx].Result : 0;
+      html += `<td><select onchange="setTenFight(${idx}, +this.value)" style="min-width:52px;padding:2px">
+        <option value="0" ${val === 0 ? 'selected' : ''}>-</option>
+        <option value="1" ${val === 1 ? 'selected' : ''}>B</option>
+        <option value="2" ${val === 2 ? 'selected' : ''}>A</option>
+        <option value="3" ${val === 3 ? 'selected' : ''}>S</option>
+      </select></td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table></div>';
+  host.innerHTML = html;
+}
+function setTenFight(idx, val) { if (idx >= 0) card.data2.TenResults[idx].Result = val; }
+function clearTenFight() {
+  if (!confirm('Are you sure you want to clear all TenFight results?')) return;
+  (card.data2.TenResults || []).forEach(o => o.Result = 0);
+  renderTenFight();
+}
+
+function renderTA() {
+  const host = $('sub-ta');
+  const ta = card.data2.Ta || [];
+  if (!ta.length) { host.innerHTML = '<p class="muted">No Time Attack data available.</p>'; return; }
+  const showNames = appSettings.CardEditor_ShowCourseNames !== false;
+  const courses = tables.Course || {};
+  const hasCar = 'Car' in ta[0];
+  let html = '<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="muted">Time in milliseconds (automatically formatted as MM\'SS"mmm)</span><button class="danger" onclick="clearTA()">Clear All TA Records</button></div>';
+  html += '<table><thead><tr><th class="left">Course</th>' + (hasCar ? '<th>Car</th>' : '') + '<th>Power</th><th>Time (ms)</th><th>Formatted</th></tr></thead><tbody>';
+  ta.forEach((row, i) => {
+    const cname = showNames && courses[i] ? courses[i] : `Course ${i}`;
+    html += `<tr>
+      <td class="left"><b>${cname}</b></td>
+      ${hasCar ? `<td><input type="checkbox" ${row.Car ? 'checked' : ''} onchange="card.data2.Ta[${i}].Car=this.checked"></td>` : ''}
+      <td><input type="number" value="${row.Power}" style="min-width:70px;width:80px" onchange="card.data2.Ta[${i}].Power=+this.value"></td>
+      <td><input type="number" value="${row.Time}" style="min-width:100px;width:120px" onchange="card.data2.Ta[${i}].Time=+this.value; $('taFmt${i}').textContent=fmtTime(+this.value)"></td>
+      <td id="taFmt${i}"><code>${fmtTime(row.Time)}</code></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  host.innerHTML = html;
+}
+function clearTA() {
+  if (!confirm('Are you sure you want to clear all Time Attack records on this card?')) return;
+  (card.data2.Ta || []).forEach(t => { for (const k in t) t[k] = typeof t[k] === 'boolean' ? false : 0; });
+  renderTA();
+}
+
+async function show(c) {
+  card = c;
+  tables = await api('tables?version=' + c.version);
+  $('ed').hidden = false;
+  $('edTitle').textContent = `${c.data1.Name || '(Unnamed)'} · ${c.version}`;
+  $('info').textContent = `Version ${c.version} · MAC ${c.mac ? 'OK' : 'INVALID'} · Checksum ${c.sum ? 'OK' : 'INVALID'}`;
+
+  const series = c.version.slice(0, 4);
+  [...$('sv').options].forEach(o => o.hidden = !o.value.startsWith(series));
+  $('sv').value = c.version;
+
+  const d1 = $('sub-data1'), d2 = $('sub-data2');
+  d1.replaceChildren(); d2.replaceChildren();
+  for (const k in c.data1) { const el = buildField(c.data1, k, 'data1.' + k); if (el) d1.append(el); }
+  for (const k in c.data2) { const el = buildField(c.data2, k, 'data2.' + k, ['TenResults', 'Ta']); if (el) d2.append(el); }
+  renderTenFight();
+  renderTA();
+}
+
+$('sv').onchange = () => run(async () => {
+  tables = await api('tables?version=' + $('sv').value);
+  card.version = $('sv').value;
+  await show(card);
+});
+
+$('f').onchange = e => run(async () => {
+  const { name, raw } = await readCardFilesAsB64(e.target.files);
+  await open1(name, raw);
+});
+
+async function save(split) {
+  const res = await api('save', { ...card, version: $('sv').value });
+  card.raw = res.raw;
+  card.mac = res.mac;
+  card.sum = res.sum;
+  $('info').textContent = `Version ${res.version} · MAC OK · Checksum OK`;
+  const blob = await api('export', { raw: res.raw, split });
+  downloadBlob(blob, split ? 'card_tracks.zip' : 'card.bin');
+}
+
+// ==================== GENERATOR ====================
+async function onGenVerChange() {
+  const v = $('genVer').value;
+  if (!v) return;
+  const tb = await api('tables?version=' + v);
+  const cars = tb.Car || {};
+  $('genCar').replaceChildren(...Object.entries(cars).map(([id, name]) => new Option(`${id} · ${name}`, id)));
+  const isV337 = v.startsWith('v337');
+  const isV363 = v.startsWith('v363');
+  $('lblGenSpecial').textContent = isV337 ? 'Present' : 'Special';
+  $('rowGenVerUp').hidden = !isV363;
+  if (!isV363) { $('genVerUp').checked = false; onGenVerUpChange(); }
+}
+
+function onGenVerUpChange() {
+  const on = $('genVerUp').checked;
+  $('genName').disabled = on;
+  if (on) {
+    $('genId1').value = 999999;
+    $('genId2').value = 999999;
+    $('genIdDevel').checked = false;
+    $('genName').value = '３ＤＸ';
+  } else {
+    $('genId1').value = appSettings.CardGenMachineSerial || 0;
+    $('genId2').value = (appSettings.CardGenCount || 0) + 1;
+  }
+}
+
+async function generateCard(openInEditor) {
+  const res = await api('new', {
+    version: $('genVer').value,
+    car: +$('genCar').value,
+    name: $('genName').value,
+    id1: +$('genId1').value,
+    id2: +$('genId2').value,
+    idDevel: $('genIdDevel').checked,
+    isPresentOrSpecial: $('genSpecial').checked,
+    verUp: $('genVerUp').checked,
+    incrementCount: true
+  });
+  appSettings.CardGenCount = res.cardGenCount;
+  if (!$('genVerUp').checked) $('genId2').value = res.cardGenCount + 1;
+  $('setCount').value = res.cardGenCount;
+
+  if (openInEditor) {
+    await show(res);
+    document.querySelector('.tab[data-tab="editor"]').click();
+  } else {
+    const split = $('genSplit').value === '0';
+    const blob = await api('export', { raw: res.raw, split });
+    downloadBlob(blob, split ? 'card_tracks.zip' : 'card.bin');
+  }
+}
+
+// ==================== ID CHANGER ====================
+$('idChgFile').onchange = e => run(async () => {
+  const { raw } = await readCardFilesAsB64(e.target.files);
+  const c = await api('load', { raw });
+  populateIdChanger(c);
+});
+
+function loadOpenCardToIdChanger() {
+  if (!card || !card.raw) return alert('No card is currently open in the Editor (or save a new card first).');
+  populateIdChanger(card);
+}
+
+function openIdChangerFromEditor() {
+  loadOpenCardToIdChanger();
+  document.querySelector('.tab[data-tab="idchanger"]').click();
+}
+
+function populateIdChanger(c) {
+  idChgRaw = c.raw;
+  $('idChgBody').hidden = false;
+  $('idChgName').value = c.data1.Name || '';
+  $('idChgVer').value = c.version;
+  $('idChgOld1').value = c.data1.Id1;
+  $('idChgOld2').value = c.data1.Id2;
+  $('idChgNew1').value = appSettings.CardGenMachineSerial || c.data1.Id1;
+  $('idChgNew2').value = (appSettings.CardGenCount || 0) + 1;
+}
+
+async function applyIdChange(splitOrNull) {
+  if (!idChgRaw) throw Error('Please load a card first.');
+  if (!confirm('Are you sure you want to change the card ID? Time Attack, VS Play Count/Stars, and Maxi Coin will be reset!')) return;
+  const res = await api('change-id', {
+    raw: idChgRaw,
+    newId1: +$('idChgNew1').value,
+    newId2: +$('idChgNew2').value,
+    incrementCount: true
+  });
+  appSettings.CardGenCount = res.cardGenCount;
+  $('idChgNew2').value = res.cardGenCount + 1;
+  $('setCount').value = res.cardGenCount;
+
+  if (splitOrNull === null) {
+    await show(res);
+    document.querySelector('.tab[data-tab="editor"]').click();
+  } else {
+    const blob = await api('export', { raw: res.raw, split: splitOrNull });
+    downloadBlob(blob, splitOrNull ? 'card_tracks.zip' : 'card.bin');
+  }
+}
+
+// ==================== CONVERTER ====================
+$('convFile').onchange = e => run(async () => {
+  const { raw } = await readCardFilesAsB64(e.target.files);
+  convRaw = raw;
+});
+
+async function convertFile(split) {
+  if (!convRaw) throw Error('Please select a source card file first.');
+  const res = await api('convert', { raw: convRaw, ignoreInvalid: $('convIgnoreInvalid').checked });
+  const blob = await api('export', { raw: res.raw, split });
+  downloadBlob(blob, split ? 'card_tracks.zip' : 'card.bin');
+}
+
+// ==================== READER & IMAGE PRINTER ====================
+function writeFileToReader() {
+  $('readerWriteFile').click();
+}
+$('readerWriteFile').onchange = e => run(async () => {
+  const { raw } = await readCardFilesAsB64(e.target.files);
+  if (!confirm('Write this card file to a physical card?')) return;
+  await writeRawToCard(raw);
+});
+
+function loadPrintImage(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => { loadedImg = img; renderPrintPreview(); };
+  img.src = URL.createObjectURL(file);
+}
+
+function get1BppBytes() {
+  const canvas = $('printCanvas');
+  const ctx = canvas.getContext('2d');
+  const data = ctx.getImageData(0, 0, 128, 128).data;
+  const bytes = new Uint8Array(128 * 128 / 8);
+  for (let y = 0; y < 128; y++) {
+    for (let x = 0; x < 128; x++) {
+      const idx = (y * 128 + x) * 4;
+      const isBlack = data[idx] < 128;
+      if (isBlack) bytes[y * 16 + (x >> 3)] |= (0x80 >> (x & 7));
+    }
+  }
+  return bytes;
+}
+
+function renderPrintPreview() {
+  const canvas = $('printCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, 128, 128);
+  if (!loadedImg) return;
+
+  const rot = +$('imgRot').value;
+  ctx.save();
+  ctx.translate(64, 64);
+  ctx.rotate(rot * Math.PI / 180);
+  ctx.drawImage(loadedImg, -64, -64, 128, 128);
+  ctx.restore();
+
+  const imgData = ctx.getImageData(0, 0, 128, 128);
+  const d = imgData.data;
+  const thresh = +$('imgThresh').value;
+  const inv = $('imgInvert').checked;
+  for (let i = 0; i < d.length; i += 4) {
+    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const black = inv ? lum > thresh : lum < thresh;
+    const c = black ? 0 : 255;
+    d[i] = d[i + 1] = d[i + 2] = c;
+    d[i + 3] = 255;
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+async function printLoadedImage() {
+  if (!loadedImg) throw Error('Please select an image first.');
+  await printImageBytes(128, 128, 0, 0, get1BppBytes());
+}
+
+// ==================== KEYS & SETTINGS ====================
+$('keys').innerHTML = names.map(n => `<div style="margin:6px 0"><b>${n} (hex)</b><textarea id="${n}"></textarea></div>`).join('');
+function fillKeys(k) { names.forEach(n => $(n).value = k[n] || ''); }
+
+$('g').onchange = e => run(async () => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('extractStatus').textContent = 'Extracting keys...';
+  const fd = new FormData();
+  fd.append('file', f);
+  const r = await fetch('/api/extract', { method: 'POST', body: fd });
+  if (!r.ok) { $('extractStatus').textContent = ''; throw Error(await r.text() || 'Extraction failed'); }
+  fillKeys(await r.json());
+  $('extractStatus').textContent = 'Extracted successfully! Click Save Keys.';
+});
+
+async function saveKeys() {
+  await api('keys', Object.fromEntries(names.map(n => [n, $(n).value])));
+  await loadSettings();
+  alert('Encryption keys saved!');
+}
+
+async function saveReaderSettings() {
+  await api('settings', {
+    CardReader_BaudRate: +$('baud').value,
+    CardReader_Parity: $('par').value,
+    CardReader_VerifyWrite: $('chkVerifyWrite').checked
+  });
+}
+
+async function saveAllSettings() {
+  await api('settings', {
+    CardGenMachineSerial: +$('setSerial').value,
+    CardGenCount: +$('setCount').value,
+    CardEditor_DefaultType: +$('setDefType').value,
+    CardEditor_ShowCourseNames: $('setCourseNames').checked,
+    CardEditor_HideUnsupportedCarsWarning: $('setHideCarWarn').checked
+  });
+  await loadSettings();
+  if (card) renderTenFight(), renderTA();
+  alert('Settings saved!');
+}
+
+async function resetAllSettings() {
+  if (!confirm('Reset all options to defaults? (Machine Serial & Card Count will be preserved)')) return;
+  await api('settings/reset', {});
+  await loadSettings();
+  alert('Options reset!');
+}
+
+async function loadSettings() {
+  appSettings = await api('settings');
+  $('machineBadge').textContent = `Machine ID: ${appSettings.cardGenMachineSerial} · Cards: ${appSettings.cardGenCount}`;
+  $('keyBadge').textContent = appSettings.hasKeys ? (appSettings.hasPadKey ? 'Keys: Complete' : 'Keys: OK (no PadKey)') : 'Keys: Missing';
+  $('keyBadge').className = 'badge ' + (appSettings.hasKeys ? 'ok' : 'err');
+  $('keyAlert').hidden = appSettings.hasKeys;
+
+  $('baud').value = appSettings.cardReader_BaudRate || 38400;
+  $('par').value = appSettings.cardReader_Parity || 'even';
+  $('chkVerifyWrite').checked = appSettings.cardReader_VerifyWrite !== false;
+
+  $('setSerial').value = appSettings.cardGenMachineSerial;
+  $('setCount').value = appSettings.cardGenCount;
+  $('setDefType').value = appSettings.cardEditor_DefaultType;
+  $('setCourseNames').checked = appSettings.cardEditor_ShowCourseNames;
+  $('setHideCarWarn').checked = appSettings.cardEditor_HideUnsupportedCarsWarning;
+
+  $('genId1').value = appSettings.cardGenMachineSerial;
+  $('genId2').value = appSettings.cardGenCount + 1;
+  $('genSplit').value = appSettings.cardEditor_DefaultType;
+}
+
+// ==================== RECENTS & INIT ====================
+function recents() { try { return JSON.parse(localStorage.rc || '[]'); } catch { return []; } }
+function drawRecent() { $('rc').replaceChildren(new Option('— Select recent card —', ''), ...recents().map((r, i) => new Option(r.n, i))); }
+async function open1(n, raw) {
+  await show(await api('load', { raw }));
+  try { localStorage.rc = JSON.stringify([{ n, raw }, ...recents().filter(r => r.raw !== raw)].slice(0, 10)); } catch {}
+  drawRecent();
+}
+$('rc').onchange = e => e.target.value && run(() => open1(recents()[e.target.value].n, recents()[e.target.value].raw));
+drawRecent();
+
+run(async () => {
+  fillKeys(await api('keys'));
+  const vers = await api('versions');
+  for (const v of vers) {
+    $('sv').add(new Option(v));
+    $('genVer').add(new Option(v));
+  }
+  await loadSettings();
+  await onGenVerChange();
+});
+</script>
+<script src="reader.js"></script>
+</body>
+</html>
