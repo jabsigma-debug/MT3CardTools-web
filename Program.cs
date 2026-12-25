@@ -392,7 +392,7 @@ app.MapPost("/api/settings/reset", () =>
 });
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
-app.Run($"http://localhost:{port}");
+app.Run($"http://0.0.0.0:{port}");
 
 record Req(string? raw, string? version, JsonNode? data1, JsonNode? data2, bool split);
 record NameReq(string? name);

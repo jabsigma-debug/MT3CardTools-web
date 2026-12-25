@@ -4,3 +4,4 @@ settings.json
 *.user
 *.suo
 .vs/
+publish/
